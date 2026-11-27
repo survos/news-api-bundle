@@ -6,6 +6,9 @@ declare(strict_types=1);
 
 namespace Survos\NewsApiBundle;
 
+use Survos\Kit\AbstractSurvosBundle;
+use Survos\Kit\Routing\ConfigurableRoutesInterface;
+use Survos\Kit\Traits\HasConfigurableRoutes;
 use Survos\NewsApiBundle\Command\NewsApiListCommand;
 use Survos\NewsApiBundle\Controller\NewsApiController;
 use Survos\NewsApiBundle\Service\NewsApiService;
@@ -15,12 +18,15 @@ use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
-use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
-class SurvosNewsApiBundle extends AbstractBundle
+class SurvosNewsApiBundle extends AbstractSurvosBundle implements ConfigurableRoutesInterface
 {
+    use HasConfigurableRoutes;
+
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        parent::loadExtension($config, $container, $builder);
+
         // get all bundles https://symfony.com/doc/current/bundles/prepend_extension.html
         $bundles = $builder->getParameter('kernel.bundles');
         $hasSimpleDatatables = in_array(SurvosSimpleDatatablesBundle::class, array_values($bundles));
@@ -73,6 +79,7 @@ class SurvosNewsApiBundle extends AbstractBundle
 
     public function configure(DefinitionConfigurator $definition): void
     {
+        $this->addRouteOptions($definition->rootNode()->children(), '/news-api');
         $rootNode = $definition->rootNode();
         $rootNode
             ->children()
